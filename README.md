@@ -84,7 +84,21 @@ Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](h
 2. 在 [Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.0) 下载通用版 DMG，打开后将 **Snowlit** 拖入「应用程序」。也可以下载 ZIP 解压安装。
 3. 打开 Snowlit，点击菜单栏的 **❄︎**。第一次使用双屏时，在面板右下角点「显示器」。
 
-支持 macOS 13 Ventura 及以上版本，安装包包含 arm64 和 x86_64。没有在所有机型上实测。当前版本为本地签名，未使用 Apple Developer ID 签名或完成公证。遇到系统提示请参阅 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。如出现文件损坏或恶意软件警告，请停止安装。
+支持 macOS 13 Ventura 及以上版本，安装包包含 arm64 和 x86_64。没有在所有机型上实测。
+
+#### 首次打开时，Mac 提示「已阻止 Snowlit」怎么办？
+
+Snowlit 1.7.0 采用本地签名，未使用 Apple Developer ID 签名，也未完成 Apple 公证。如果 macOS 提示无法验证开发者或无法检查 Snowlit 是否包含恶意软件，请先确认安装包来自[本项目的 Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.0)，并核对下载文件的 SHA-256 与发布页的 `SHA256SUMS.txt` 一致。仅在你信任来源并确认文件未被篡改时继续。
+
+1. 从「应用程序」尝试打开 Snowlit。出现上述提示后，关闭提示框。
+2. 打开 ** 菜单 → 系统设置 → 隐私与安全性**，向下滚动到 **安全性**。
+3. 找到 **已阻止“Snowlit”以保护 Mac** 这一行，点击右侧的 **仍要打开**。按系统提示验证身份，再点击 **打开**。只需为 Snowlit 单独确认，无需更改上方的应用来源设置。
+
+<img src="docs/images/macos-open-anyway.png" width="760" alt="Mac 系统设置的隐私与安全性页面，Snowlit 被阻止提示右侧的仍要打开按钮">
+
+> **请注意**　如果提示应用「已损坏」「将损坏你的电脑」、检测到恶意软件，或校验值不一致，请停止安装。详见 [Apple 关于在 Mac 上安全打开应用的说明](https://support.apple.com/zh-cn/102445)。
+
+#### 使用提示
 
 - 音乐按文件路径保存，移动文件或换电脑后需要重新导入。
 - 屏保只显示动画，不能代替系统锁屏。
