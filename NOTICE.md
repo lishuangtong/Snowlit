@@ -2,7 +2,7 @@
 
 ## 代码和素材
 
-Snowlit 1.7.0 基于 [SnowTale 55524eb](https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139) 开发。上游源代码经过修改，主要差异见 [README](README.md)。[LICENSE](LICENSE) 完整保留上游的 MIT 文本、版权声明与音乐署名，安装包内的副本位于 `Snowlit.app/Contents/Resources/LICENSE.txt`。
+Snowlit 的 macOS 版和 Windows 版基于 [SnowTale 55524eb](https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139) 开发。上游源代码经过修改，主要差异见 [README](README.md)。[LICENSE](LICENSE) 完整保留上游的 MIT 文本、版权声明与音乐署名，Windows 安装目录包含 `LICENSE.txt` 与 `NOTICE.md`，Mac 安装包内的许可副本位于 `Snowlit.app/Contents/Resources/LICENSE.txt`。
 
 - Copyright (c) 2026 Shi Yike
 - Copyright (c) 2026 SnowTale Contributors

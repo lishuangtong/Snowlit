@@ -9,6 +9,7 @@ SetCompressor /SOLID lzma
 !define MUI_ICON "Snowlit.ico"
 !define MUI_UNICON "Snowlit.ico"
 !define Key "Software\Microsoft\Windows\CurrentVersion\Uninstall\Snowlit"
+!insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Snowlit.exe"
 !insertmacro MUI_PAGE_FINISH

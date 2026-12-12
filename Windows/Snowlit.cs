@@ -373,7 +373,7 @@ namespace Snowlit {
             scene.Resize(1280,720);
             for(int i=0;i<3;i++) {
                 Tab(i); Application.DoEvents();
-                using(var b=new Bitmap(ClientSize.Width,ClientSize.Height)) {
+                using(var b=new Bitmap(Width,Height)) {
                     DrawToBitmap(b,new Rectangle(Point.Empty,b.Size));
                     b.Save(Path.Combine(dir,"panel"+i+".png"),System.Drawing.Imaging.ImageFormat.Png);
                 }
