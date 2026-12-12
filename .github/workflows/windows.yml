@@ -1,0 +1,36 @@
+name: Windows build and smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          ./Windows/build.ps1
+      - name: Install, render, exercise controls and uninstall
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Snowlit"
+          $results = (mkdir shots).FullName
+          $install = Start-Process ./dist/Snowlit-1.7.1-Windows-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode) { throw "Setup failed" }
+          $app = Start-Process "$dir\Snowlit.exe" -ArgumentList "--self-test `"$results`"" -Wait -PassThru
+          if ($app.ExitCode -or !(Test-Path shots/passed.txt)) { Get-Content shots/error.txt; throw "Tests failed" }
+          Set-Content "$dir\keep.txt" test
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait
+          if ((Test-Path "$dir\Snowlit.exe") -or !(Test-Path "$dir\keep.txt")) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            shots/
+            dist/
