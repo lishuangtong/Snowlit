@@ -1,23 +1,45 @@
 <div align="center">
   <img src="docs/images/icon.png" width="104" alt="Snowlit 圣诞老人图标">
   <h1>Snowlit</h1>
-  <p>给你的 Mac 下一场雪，等圣诞老人来发礼物。</p>
-  <p><b>macOS 13+</b> · Apple 芯片与 Intel · Swift + SpriteKit</p>
-  <p><a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.0/Snowlit-1.7.0-Universal.dmg"><b>下载 DMG</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.0">ZIP 与校验值</a>　·　<a href="https://github.com/lishuangtong/Snowlit/issues">反馈问题</a></p>
+  <p>让桌面下起雪，等圣诞老人来发礼物。</p>
+  <p><a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.1/Snowlit-1.7.1-Windows-Setup.exe"><b>Windows 10 / 11 预览版安装包</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.0/Snowlit-1.7.0-Universal.dmg"><b>macOS 13+ 通用版</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases">所有版本与校验值</a></p>
 </div>
 
-在窗口边上滚三个雪球，叠出一个雪人。把小企鹅抛到空中，看它撑着降落伞慢慢飘回来。到了整点，圣诞老人会从屏幕底下探出头，双手从袋子里捧出礼物，撒满整个桌面。
-
-Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](https://github.com/zeyu-snowtale/SnowTale) 独立维护。原作已经有飘雪、积雪、雪人、桌面伙伴和驯鹿雪橇。我保留了这些互动，又加了一些更好玩的玩法，尤其适合想在副屏养一群企鹅的人。
+Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](https://github.com/zeyu-snowtale/SnowTale) 独立维护。原作已经有飘雪、积雪、雪人、桌面伙伴和驯鹿雪橇。我在 Mac 版保留了这些互动，又加了一些更好玩的玩法，尤其适合想在副屏养一群企鹅的人。
 
 <p align="center">
   <img src="docs/images/santa.jpg" width="640" alt="巨型圣诞老人双手抛出礼盒的演出预览"><br>
   <sub>礼物雨动画预览 · 实际运行时会叠加在你的桌面上</sub>
 </p>
 
+## 软件截图
+
+<p align="center">
+  <img src="docs/images/windows-night.png" width="48%" alt="Windows 雪夜面板与播放列表">
+  <img src="docs/images/windows-desktop.png" width="48%" alt="Windows 铲雪车与屏保设置"><br>
+  <sub>Windows · 雪夜与桌面设置</sub>
+</p>
+
+<details>
+<summary>查看 Windows 桌面伙伴面板和礼物雨画面</summary>
+
+<img src="docs/images/windows-friends.png" width="480" alt="Windows 六种桌面伙伴的数量调节">
+<img src="docs/images/windows-show.png" width="840" alt="Windows 礼物雨渲染预览">
+
+</details>
+
+
+<p align="center">
+  <img src="docs/images/night.png" width="48%" alt="Mac 雪夜与音乐面板">
+  <img src="docs/images/friends.png" width="48%" alt="Mac 圣诞伙伴面板"><br>
+  <sub>macOS · 雪夜与圣诞伙伴</sub>
+</p>
+
+[下载 PNG 图标](docs/images/icon.png) · [Windows ICO](Windows/Snowlit.ico) · [Mac ICNS](assets/Snowlit.icns)
+
 ## 先试试这三个按钮
 
-打开菜单栏的雪花图标，三个模式就在插画下方。
+点击 Mac 菜单栏的雪花或 Windows 任务栏托盘里的 Snowlit 图标，三个模式就在插画下方。
 
 | 想做什么 | 点哪里 | 会发生什么 |
 | --- | --- | --- |
@@ -27,14 +49,9 @@ Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](h
 
 只想收礼物？直接点底部的「召唤圣诞老人」。不想每小时被打扰，关掉旁边的「整点礼物雨」就好。
 
-<p align="center">
-  <img src="docs/images/night.png" width="48%" alt="雪夜面板，调整雪量、风力和音乐">
-  <img src="docs/images/friends.png" width="48%" alt="圣诞伙伴面板，选择驯鹿、圣诞树和六种桌面伙伴">
-</p>
-
 ## 和原作相比，增加了哪些玩法？
 
-对照的是 [SnowTale 的 55524eb 版本](https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139)。
+下面以 macOS 版为准，对照的是 [SnowTale 的 55524eb 版本](https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139)。
 
 | 原作已有 | Snowlit 的改动 |
 | --- | --- |
@@ -55,8 +72,16 @@ Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](h
 
 ## 安装
 
+### Windows 10 / 11 · 1.7.1 首个预览版
+
+1. [下载安装程序](https://github.com/lishuangtong/Snowlit/releases/download/v1.7.1/Snowlit-1.7.1-Windows-Setup.exe)，运行后会在桌面和开始菜单创建快捷方式。也可下载 [免安装 ZIP](https://github.com/lishuangtong/Snowlit/releases/download/v1.7.1/Snowlit-1.7.1-Windows.zip)，完整解压后运行 Snowlit.exe。程序依赖 .NET Framework 4.6.2 或更高版本，安装包未签名。
+2. 拖动顶部插画移动面板，用底部「显示器」选择下雪的屏幕。关闭面板后，单击托盘图标重新打开。退出或卸载前请在托盘菜单选择「退出 Snowlit」。
+3. Windows 版有三种模式、巨型圣诞老人与礼物雨、音乐和音效、六种伙伴、驯鹿及四款铲雪车。桌面动画允许鼠标穿透，雪堆在桌面底部。窗口边缘积雪、滚雪球堆雪人和拖拽伙伴目前仅限 Mac。音频播放取决于系统解码器。屏保仅展示画面和时间，不会锁屏。
+
+### macOS 13+ · 1.7.0
+
 1. 退出正在运行的 SnowTale 或旧版 Snowlit。
-2. 在 [Releases](https://github.com/lishuangtong/Snowlit/releases) 下载通用版 DMG，打开后将 **Snowlit** 拖入「应用程序」。也可以下载 ZIP 解压安装。
+2. 在 [Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.0) 下载通用版 DMG，打开后将 **Snowlit** 拖入「应用程序」。也可以下载 ZIP 解压安装。
 3. 打开 Snowlit，点击菜单栏的 **❄︎**。第一次使用双屏时，在面板右下角点「显示器」。
 
 支持 macOS 13 Ventura 及以上版本，安装包包含 arm64 和 x86_64。没有在所有机型上实测。当前版本为本地签名，未使用 Apple Developer ID 签名或完成公证。遇到系统提示请参阅 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。如出现文件损坏或恶意软件警告，请停止安装。
@@ -67,7 +92,9 @@ Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](h
 
 ## 从源码运行
 
-需要 macOS 和 Xcode 命令行工具。在仓库根目录执行以下命令。
+Windows 请安装 NSIS 3，使用 PowerShell 运行 `./Windows/build.ps1`，生成文件在 `dist`。也可以在 Actions 手动运行 Windows build and smoke test。
+
+Mac 需要 macOS 和 Xcode 命令行工具。在仓库根目录执行以下命令。
 
 ```sh
 # 编译并运行
