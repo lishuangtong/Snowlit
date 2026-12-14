@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP_SRC="$HOME/Applications/Snowlit.app"
+APP_SRC="$HOME/Applications/Snowlit 3.app"
 if [ ! -d "$APP_SRC" ]; then
     echo "错误：未找到 $APP_SRC，请先运行 ./make-app.sh"
     exit 1
@@ -145,7 +145,7 @@ try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithP
 SWIFT
 
 cp "$BG_PNG" "$STAGING/.background/bg.png"
-cp -R "$APP_SRC" "$STAGING/Snowlit.app"
+cp -R "$APP_SRC" "$STAGING/Snowlit 3.app"
 ln -s /Applications "$STAGING/Applications"
 
 # 2. 先卸载残留同名挂载卷，再创建可读写临时 DMG 并用 Finder 设置窗口布局与拖拽指引背景
@@ -172,7 +172,7 @@ tell application "Finder"
         set icon size of viewOptions to 104
         set text size of viewOptions to 13
         set background picture of viewOptions to file ".background:bg.png"
-        set position of item "Snowlit.app" of container window to {185, 224}
+        set position of item "Snowlit 3.app" of container window to {185, 224}
         set position of item "Applications" of container window to {535, 224}
         set the bounds of container window to {320, 180, 1040, 640}
         close

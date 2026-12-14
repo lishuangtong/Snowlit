@@ -1,11 +1,11 @@
 #!/bin/zsh
-# 将 Snowlit.app 编译打包为通用二进制（macOS 13.0+，Apple Silicon + Intel）到 ~/Applications（或 $1 指定的目录）。
-# 双击 Snowlit.app 就开始下雪；菜单栏 ❄︎ 图标可打开控制面板。
+# 将 Snowlit 3.app 编译打包为通用二进制（macOS 13.0+，Apple Silicon + Intel）到 ~/Applications（或 $1 指定的目录）。
+# 双击 Snowlit 3.app 就开始下雪；菜单栏 ❄︎ 图标可打开控制面板。
 set -euo pipefail
 cd "$(dirname "$0")"
 
 DEST="${1:-$HOME/Applications}"
-APP="$DEST/Snowlit.app"
+APP="$DEST/Snowlit 3.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Music"
@@ -36,9 +36,9 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>Snowlit</string>
+	<string>Snowlit 3</string>
 	<key>CFBundleDisplayName</key>
-	<string>Snowlit</string>
+	<string>Snowlit 3</string>
 	<key>CFBundleExecutable</key>
 	<string>Snowlit</string>
 	<key>CFBundleIdentifier</key>
@@ -46,9 +46,9 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.7.2</string>
+	<string>3.0.1</string>
 	<key>CFBundleVersion</key>
-	<string>1.7.2</string>
+	<string>3.0.1</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleLocalizations</key>
@@ -59,6 +59,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 	<string>APPL</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>录屏时将系统声音与 Snowlit 的歌曲、礼物音效一起保存到本地视频。</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>

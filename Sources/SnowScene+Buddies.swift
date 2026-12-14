@@ -2,6 +2,7 @@ import Cocoa
 import SpriteKit
 
 extension SnowScene {
+    private static let buddyBaseScale: CGFloat = 1.24
     // MARK: - 圣诞桌面卡通伙伴群（6 位原创角色：小萌狗 / 小企鹅 / 小麋鹿 / 姜饼人 / 北极熊 / 小精灵）
 
     func setupBuddiesIfNeeded() {
@@ -103,7 +104,7 @@ extension SnowScene {
             if draggedBuddy === b { draggedBuddy = nil }
             b.ladderNode?.removeFromParent()
             b.parachuteNode?.removeFromParent()
-            if i == 0 { spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 22), hearts: false) }
+            if i == 0 { spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 22 * b.growth), hearts: false, scale: b.growth) }
             b.root.removeAllActions()
             b.root.run(.sequence([
                 .group([.scale(to: 0.08, duration: 0.22), .fadeOut(withDuration: 0.22)]),
@@ -122,7 +123,7 @@ extension SnowScene {
     func makeBuddyNode(kind: BuddyKind) -> (SKNode, SKNode, SKNode) {
         let root = SKNode()
         let scaler = SKNode()
-        scaler.setScale(1.24)
+        scaler.setScale(Self.buddyBaseScale)
         let body = SKNode()
         scaler.addChild(body)
         root.addChild(scaler)
@@ -416,23 +417,41 @@ extension SnowScene {
         return (ground, 40, max(60, size.width - 40), ground?.topY ?? 0)
     }
 
+    func resizeBuddy(_ buddy: SnowBuddy, reset: Bool) {
+        let next = reset ? 0 : min(20, buddy.growthSteps + 1)
+        guard next != buddy.growthSteps, let scaler = buddy.body.parent else { return }
+        buddy.growthSteps = next
+        let change = SKAction.scale(to: Self.buddyBaseScale * buddy.growth, duration: 0.14)
+        change.timingMode = .easeOut
+        scaler.run(change, withKey: "buddyGrowth")
+        if let old = buddy.ladderNode, buddy.ladderProgress >= 0 {
+            let ladder = makeChristmasLadder(from: buddy.ladderStart, to: buddy.ladderEnd, growth: buddy.growth)
+            ladder.removeAllActions()
+            ladder.alpha = 1
+            old.removeFromParent()
+            world.addChild(ladder)
+            buddy.ladderNode = ladder
+        }
+    }
+
     func buddyAt(_ m: CGPoint) -> SnowBuddy? {
         guard Cfg.dockBuddyEnabled else { return nil }
         for b in buddies.reversed() where !b.root.isHidden {
-            let cx = b.wallSide != 0 ? (b.wallSide < 0 ? b.x + 22 : b.x - 22) : b.x
-            let cy = b.wallSide != 0 ? b.y : (b.y + 22)
+            let offset = 22 * b.growth
+            let cx = b.wallSide != 0 ? (b.wallSide < 0 ? b.x + offset : b.x - offset) : b.x
+            let cy = b.wallSide != 0 ? b.y : (b.y + offset)
             let dx = m.x - cx
             let dy = m.y - cy
-            if dx * dx + dy * dy <= 34 * 34 { return b }
+            if dx * dx + dy * dy <= 34 * 34 * b.growth * b.growth { return b }
         }
         return nil
     }
 
-    func spawnBurstParticles(at center: CGPoint, hearts: Bool) {
+    func spawnBurstParticles(at center: CGPoint, hearts: Bool, scale: CGFloat = 1) {
         let count = hearts ? 8 : 10
         for i in 0..<count {
             let angle = (CGFloat(i) / CGFloat(count)) * .pi * 2 + rnd(-0.2, 0.2)
-            let dist = rnd(24, 46)
+            let dist = rnd(24, 46) * scale
             let node: SKNode
             if hearts && i.isMultiple(of: 2) {
                 let lbl = SKLabelNode(text: i % 4 == 0 ? "★" : "♥")
@@ -448,6 +467,7 @@ extension SnowScene {
                 node = dot
             }
             node.position = center
+            node.setScale(scale)
             node.zPosition = 12
             world.addChild(node)
             let move = SKAction.moveBy(x: cos(angle) * dist, y: abs(sin(angle)) * dist + 14, duration: 0.48)
@@ -486,7 +506,7 @@ extension SnowScene {
             spawnFireworkBurst(at: CGPoint(x: b.x, y: b.y + 52))
             for peer in buddies {
                 if peer.vy <= 1 { peer.vy = 240; peer.falling = true }
-                spawnBurstParticles(at: CGPoint(x: peer.x, y: peer.y + 26), hearts: true)
+                spawnBurstParticles(at: CGPoint(x: peer.x, y: peer.y + 26 * peer.growth), hearts: true, scale: peer.growth)
             }
             return
         }
@@ -497,13 +517,13 @@ extension SnowScene {
             if b.vy <= 1 { b.vy = 260; b.falling = true }
             b.body.run(.sequence([.rotate(byAngle: .pi * 2, duration: 0.46),
                                   .run { b.body.zRotation = 0 }]))
-            spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 26), hearts: true)
+            spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 26 * b.growth), hearts: true, scale: b.growth)
         case 1:
             // 软萌弹跳 + 扬起雪花
             b.body.run(.sequence([.scaleY(to: 0.76, duration: 0.08),
                                   .scaleY(to: 1.12, duration: 0.12),
                                   .scaleY(to: 1.0, duration: 0.08)]))
-            spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 14), hearts: false)
+            spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 14 * b.growth), hearts: false, scale: b.growth)
             for _ in 0..<8 {
                 spawnClump(at: CGPoint(x: b.x + rnd(-10, 10), y: b.y + 10),
                            vel: CGVector(dx: rnd(-110, 110), dy: rnd(90, 190)),
@@ -513,7 +533,7 @@ extension SnowScene {
             // 蹦起顺手朝前方抛出一颗雪球
             if b.vy <= 1 { b.vy = 195; b.falling = true }
             buddyTossSnowball(b, towardX: b.x + b.dir * rnd(130, 240))
-            spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 28), hearts: true)
+            spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 28 * b.growth), hearts: true, scale: b.growth)
         }
         b.root.xScale = b.dir
     }
@@ -584,7 +604,7 @@ extension SnowScene {
         }
         // 1) 礼盒原地砰然拆开弹出动画
         g.node.run(.sequence([
-            .group([.scale(to: 1.45, duration: 0.14), .fadeOut(withDuration: 0.22)]),
+            .group([.scale(to: 1.45 * b.growth, duration: 0.14), .fadeOut(withDuration: 0.22)]),
             .removeFromParent()
         ]))
         spawnBurstParticles(at: CGPoint(x: gx, y: gy + 10), hearts: true)
@@ -593,16 +613,16 @@ extension SnowScene {
         let prize = makeMiniPrizeNode(kind: Int.random(in: 0...3))
         prize.position = CGPoint(x: gx, y: gy + 10)
         prize.zPosition = 13
-        prize.setScale(0.2)
+        prize.setScale(0.2 * b.growth)
         world.addChild(prize)
-        let rise = SKAction.moveBy(x: 0, y: 38, duration: 0.55)
+        let rise = SKAction.moveBy(x: 0, y: 38 * b.growth, duration: 0.55)
         rise.timingMode = .easeOut
         let wiggle = SKAction.repeat(.sequence([
             .rotate(toAngle: 0.16, duration: 0.18),
             .rotate(toAngle: -0.16, duration: 0.18)
         ]), count: 4)
         prize.run(.sequence([
-            .group([.scale(to: 1.15, duration: 0.25), rise]),
+            .group([.scale(to: 1.15 * b.growth, duration: 0.25), rise]),
             wiggle,
             .fadeOut(withDuration: 0.35),
             .removeFromParent()
@@ -622,7 +642,7 @@ extension SnowScene {
             .group([.moveBy(x: 0, y: -18, duration: 0.16), .scaleY(to: 0.90, duration: 0.16)]),
         ]), count: 3))
         b.body.run(.sequence([.scaleY(to: 1.0, duration: 1.0)]))
-        spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 30), hearts: true)
+        spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 30 * b.growth), hearts: true, scale: b.growth)
     }
 
     /// 圣诞雪球大炮彩蛋：伙伴变出红金雪球大炮装填大雪球并轰向目标（圣诞树 / 雪人 / 其他伙伴），开炮后停留约 2 秒再消散
@@ -634,7 +654,8 @@ extension SnowScene {
         b.lastShotT = t
         b.cannonActiveUntil = t + 2.8
 
-        let cannonPos = CGPoint(x: b.x + dir * 26, y: b.y)
+        let propScale = b.growth
+        let cannonPos = CGPoint(x: b.x + dir * 26 * propScale, y: b.y)
         let cannon = SKNode()
         cannon.position = cannonPos
         cannon.xScale = dir
@@ -683,16 +704,16 @@ extension SnowScene {
         hub.fillColor = gold; hub.strokeColor = .clear; hub.zPosition = 2.2
         cannon.addChild(hub)
 
-        cannon.setScale(0.1)
+        cannon.setScale(0.1 * propScale)
         world.addChild(cannon)
-        cannon.run(.sequence([.scale(to: 1.12, duration: 0.14), .scale(to: 1.0, duration: 0.10)]))
+        cannon.run(.sequence([.scale(to: 1.12 * propScale, duration: 0.14), .scale(to: propScale, duration: 0.10)]))
         spawnBurstParticles(at: CGPoint(x: cannonPos.x, y: cannonPos.y + 16), hearts: false)
 
         // 伙伴保持面向目标装填并后退看炮
         b.pawF.run(.sequence([.rotate(toAngle: 0.85, duration: 0.16), .rotate(toAngle: -0.25, duration: 0.16), .rotate(toAngle: 0, duration: 0.14)]))
 
-        let muzzlePt = CGPoint(x: cannonPos.x + dir * cos(aimAngle) * 22,
-                               y: cannonPos.y + 11 + sin(aimAngle) * 22)
+        let muzzlePt = CGPoint(x: cannonPos.x + dir * cos(aimAngle) * 22 * propScale,
+                               y: cannonPos.y + (11 + sin(aimAngle) * 22) * propScale)
 
         func emitSmokePuff() {
             let puff = SKShapeNode(circleOfRadius: rnd(3.2, 5.2))
@@ -732,7 +753,7 @@ extension SnowScene {
 
                 let ball = Snowball(body: bt, specks: st)
                 ball.shooter = b
-                ball.r = 10.5
+                ball.r = 10.5 * b.growth
                 ball.x = muzzlePt.x
                 ball.y = muzzlePt.y
                 ball.layout()
@@ -762,9 +783,9 @@ extension SnowScene {
                               .rotate(toAngle: -0.6, duration: 0.12),
                               .rotate(toAngle: 0, duration: 0.12)]))
         let ball = Snowball(body: bt, specks: st)
-        ball.r = rnd(7, 10.5)
-        ball.x = b.x + dir * 14
-        ball.y = b.y + 18
+        ball.r = rnd(7, 10.5) * b.growth
+        ball.x = b.x + dir * 14 * b.growth
+        ball.y = b.y + 18 * b.growth
         ball.layout()
         ball.shooter = b
         ball.drop(vel: CGVector(dx: dir * rnd(150, 240), dy: rnd(190, 270)), keepStack: false, burst: true)
@@ -774,7 +795,7 @@ extension SnowScene {
     }
 
     /// 魔法圣诞蝴蝶结小梯子：仅在卡通伙伴要从 Dock 下到地面或从地面爬上 Dock 时变出来斜搭在 Dock 边缘，用完即消散
-    func makeChristmasLadder(from startPt: CGPoint, to endPt: CGPoint) -> SKNode {
+    func makeChristmasLadder(from startPt: CGPoint, to endPt: CGPoint, growth: CGFloat) -> SKNode {
         let root = SKNode()
         root.zPosition = 8.4
         let dx = endPt.x - startPt.x
@@ -782,7 +803,7 @@ extension SnowScene {
         let len = max(24, hypot(dx, dy))
         let nx = -dy / len
         let ny = dx / len
-        let halfW: CGFloat = 7.2
+        let halfW: CGFloat = 7.2 * growth
 
         let p1L = CGPoint(x: startPt.x + nx * halfW, y: startPt.y + ny * halfW)
         let p2L = CGPoint(x: endPt.x + nx * halfW,   y: endPt.y + ny * halfW)
@@ -796,7 +817,7 @@ extension SnowScene {
         railP.move(to: p1R); railP.addLine(to: p2R)
         let rails = SKShapeNode(path: railP)
         rails.strokeColor = woodCol
-        rails.lineWidth = 2.8
+        rails.lineWidth = 2.8 * growth
         rails.lineCap = .round
         root.addChild(rails)
 
@@ -812,7 +833,7 @@ extension SnowScene {
         }
         let rungShape = SKShapeNode(path: rungP)
         rungShape.strokeColor = woodHi
-        rungShape.lineWidth = 2.2
+        rungShape.lineWidth = 2.2 * growth
         rungShape.lineCap = .round
         root.addChild(rungShape)
 
@@ -834,7 +855,7 @@ extension SnowScene {
             }
         }
         let vine = SKShapeNode(path: vineP)
-        vine.strokeColor = pineCol; vine.lineWidth = 2.6; vine.lineCap = .round; vine.zPosition = 0.4
+        vine.strokeColor = pineCol; vine.lineWidth = 2.6 * growth; vine.lineCap = .round; vine.zPosition = 0.4
         root.addChild(vine)
 
         // 梯身点缀红/金迷你圣诞灯珠
@@ -850,7 +871,8 @@ extension SnowScene {
             root.addChild(dot)
         }
 
-        func addBow(at pt: CGPoint, scale: CGFloat) {
+        func addBow(at pt: CGPoint, scale base: CGFloat) {
+            let scale = base * growth
             let pine = SKShapeNode(ellipseOf: CGSize(width: 12 * scale, height: 5.5 * scale))
             pine.position = pt; pine.fillColor = pineCol; pine.strokeColor = .clear; pine.zPosition = 0.6
             root.addChild(pine)
@@ -938,19 +960,34 @@ extension SnowScene {
         return root
     }
 
+    func deployParachute(_ b: SnowBuddy) {
+        guard !b.hasParachute, let scaler = b.body.parent else { return }
+        // Share the growth transform, but keep opening and swaying independent of body wobble.
+        let mount = SKNode()
+        mount.setScale(1 / Self.buddyBaseScale)
+        mount.zPosition = -0.3
+        mount.addChild(makeParachuteNode())
+        scaler.addChild(mount)
+        b.parachuteNode = mount
+        b.hasParachute = true
+        spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 38 * b.growth), hearts: false)
+    }
+
     func removeParachute(_ b: SnowBuddy, floatAway: Bool) {
         guard let pn = b.parachuteNode else { b.hasParachute = false; return }
         b.parachuteNode = nil
         b.hasParachute = false
         if floatAway {
-            let wp = b.root.convert(pn.position, to: world)
+            let wp = pn.convert(.zero, to: world)
+            let scale = pn.xScale * (pn.parent?.xScale ?? Self.buddyBaseScale)
             pn.removeFromParent()
             pn.position = wp
+            pn.setScale(scale)
             pn.zPosition = 11
             world.addChild(pn)
             pn.run(.sequence([
-                .group([.moveBy(x: Cfg.windBias * 28 + rnd(-14, 14), y: 24, duration: 0.45),
-                        .fadeOut(withDuration: 0.45), .scale(to: 0.65, duration: 0.45)]),
+                .group([.moveBy(x: Cfg.windBias * 28 + rnd(-14, 14), y: 24 * scale, duration: 0.45),
+                        .fadeOut(withDuration: 0.45), .scale(to: 0.65 * scale, duration: 0.45)]),
                 .removeFromParent()
             ]))
         } else {
@@ -1043,7 +1080,7 @@ extension SnowScene {
                     b.body.position.y = 0
                     b.body.zRotation = 0
                     b.pawF.zRotation = 0
-                    spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 22), hearts: false)
+                    spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 22 * b.growth), hearts: false, scale: b.growth)
                     if let ln = b.ladderNode {
                         b.ladderNode = nil
                         ln.run(.sequence([.fadeOut(withDuration: 0.25), .removeFromParent()]))
@@ -1105,11 +1142,7 @@ extension SnowScene {
 
                 // 从高处下落时展开圣诞降落伞缓缓飘落！
                 if !b.hasParachute && b.vy < -75 && b.y > surf.topY + 150 {
-                    b.hasParachute = true
-                    let pn = makeParachuteNode()
-                    b.root.addChild(pn)
-                    b.parachuteNode = pn
-                    spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 38), hearts: false)
+                    deployParachute(b)
                 }
 
                 if b.hasParachute {
@@ -1195,7 +1228,7 @@ extension SnowScene {
                 if abs(sw.node.position.y - b.y) < 24 && abs(sw.node.position.x - b.x) < 62 {
                     b.vy = 280
                     b.falling = true
-                    spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 18), hearts: false)
+                    spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 18 * b.growth), hearts: false, scale: b.growth)
                     b.root.position = CGPoint(x: b.x, y: b.y)
                     dodged = true
                     break
@@ -1244,7 +1277,7 @@ extension SnowScene {
                         b.dir = ball.x >= b.x ? 1 : -1
                         b.root.xScale = b.dir
                         if b.vy <= 1 { b.vy = 170; b.falling = true }
-                        spawnBurstParticles(at: CGPoint(x: (b.x + ball.x) * 0.5, y: b.y + 34), hearts: true)
+                        spawnBurstParticles(at: CGPoint(x: (b.x + ball.x) * 0.5, y: b.y + 34 * b.growth), hearts: true, scale: b.growth)
                         for part in stack(from: base(of: ball)) {
                             part.node.run(.sequence([.moveBy(x: 0, y: 4, duration: 0.12), .moveBy(x: 0, y: -4, duration: 0.12)]))
                             part.decor?.run(.sequence([.rotate(toAngle: 0.10, duration: 0.10), .rotate(toAngle: -0.10, duration: 0.12), .rotate(toAngle: 0, duration: 0.10)]))
@@ -1261,7 +1294,7 @@ extension SnowScene {
                     other.peerCooldown = rnd(10, 16)
                     b.dir = other.x >= b.x ? 1 : -1
                     other.dir = -b.dir
-                    spawnBurstParticles(at: CGPoint(x: (b.x + other.x) * 0.5, y: b.y + 32), hearts: true)
+                    spawnBurstParticles(at: CGPoint(x: (b.x + other.x) * 0.5, y: b.y + 32 * b.growth), hearts: true, scale: b.growth)
                     if Cfg.snowballsEnabled && Bool.random() {
                         buddyTossSnowball(b, towardX: other.x + b.dir * 80)
                     } else {
@@ -1307,7 +1340,7 @@ extension SnowScene {
                         ]))
                         b.action = .stroll; b.timer = 0.6
                         if b.vy <= 1 { b.vy = 165; b.falling = true }
-                        spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 28), hearts: true)
+                        spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 28 * b.growth), hearts: true, scale: b.growth)
                     } else {
                         // 第一波树已挂满（或无树可挂）：与礼物触发丰富交互动画（顶礼盒转圈炫耀 / 送给附近雪人 / 拆开惊喜盲盒）
                         let nearSnowman = Cfg.snowballsEnabled
@@ -1324,7 +1357,7 @@ extension SnowScene {
                             arc.move(to: startP)
                             arc.addQuadCurve(to: endP, control: CGPoint(x: (startP.x + endP.x) * 0.5, y: max(startP.y, endP.y) + 46))
                             g.node.run(.sequence([
-                                .group([.follow(arc, asOffset: false, orientToPath: false, duration: 0.42), .scale(to: 0.6, duration: 0.42)]),
+                                .group([.follow(arc, asOffset: false, orientToPath: false, duration: 0.42), .scale(to: 0.6 * b.growth, duration: 0.42)]),
                                 .run { [weak self] in
                                     self?.spawnBurstParticles(at: endP, hearts: true)
                                     for part in (self?.stack(from: self?.base(of: sm) ?? sm) ?? []) {
@@ -1342,9 +1375,9 @@ extension SnowScene {
                             g.claimed = true
                             droppedGifts.remove(at: idx)
                             g.node.removeFromParent()
-                            g.node.position = CGPoint(x: 0, y: 40)
-                            g.node.setScale(0.75)
-                            b.root.addChild(g.node)
+                            g.node.position = CGPoint(x: 0, y: 40 / Self.buddyBaseScale)
+                            g.node.setScale(0.75 / Self.buddyBaseScale)
+                            b.body.parent?.addChild(g.node)
                             b.root.run(.sequence([
                                 .moveBy(x: 0, y: 12, duration: 0.14), .moveBy(x: 0, y: -12, duration: 0.14),
                                 .scaleX(to: -b.dir, duration: 0.14),
@@ -1354,9 +1387,9 @@ extension SnowScene {
                             g.node.run(.sequence([
                                 .wait(forDuration: 0.85),
                                 .run { [weak self] in
-                                    self?.spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 44), hearts: true)
+                                    self?.spawnBurstParticles(at: CGPoint(x: b.x, y: b.y + 44 * b.growth), hearts: true, scale: b.growth)
                                 },
-                                .group([.scale(to: 1.3, duration: 0.18), .fadeOut(withDuration: 0.18)]),
+                                .group([.scale(to: 1.3 / Self.buddyBaseScale, duration: 0.18), .fadeOut(withDuration: 0.18)]),
                                 .removeFromParent()
                             ]))
                             b.action = .stroll; b.timer = 0.9
@@ -1425,7 +1458,7 @@ extension SnowScene {
                             b.ladderEnd   = CGPoint(x: endX, y: 2)
                             b.ladderTargetPrefersDock = false
                             b.ladderProgress = 0
-                            let ladder = makeChristmasLadder(from: b.ladderStart, to: b.ladderEnd)
+                            let ladder = makeChristmasLadder(from: b.ladderStart, to: b.ladderEnd, growth: b.growth)
                             world.addChild(ladder)
                             b.ladderNode = ladder
                             spawnBurstParticles(at: CGPoint(x: edgeX, y: d.topY + 14), hearts: false)
@@ -1438,7 +1471,7 @@ extension SnowScene {
                             b.ladderEnd   = CGPoint(x: endX, y: d.topY)
                             b.ladderTargetPrefersDock = true
                             b.ladderProgress = 0
-                            let ladder = makeChristmasLadder(from: b.ladderStart, to: b.ladderEnd)
+                            let ladder = makeChristmasLadder(from: b.ladderStart, to: b.ladderEnd, growth: b.growth)
                             world.addChild(ladder)
                             b.ladderNode = ladder
                             spawnBurstParticles(at: CGPoint(x: startX, y: 16), hearts: false)
@@ -1496,10 +1529,11 @@ extension SnowScene {
                 b.body.position.y = abs(sin(t * 12)) * 2.5
                 if b.timer > 0.4 && b.timer - dt <= 0.4 {
                     if let p = surf.pile, let bt = ballTex, let st = speckTex {
-                        let bx = max(surf.minX + 20, min(surf.maxX - 20, b.x + b.dir * 24))
+                        let bx = max(surf.minX + 20 * b.growth, min(surf.maxX - 20 * b.growth, b.x + b.dir * 24 * b.growth))
                         let radii: [CGFloat] = p === dockPile ? [15, 11, 8] : [19, 14, 10]
                         var stackBalls: [Snowball] = []
-                        for (idx, r) in radii.enumerated() {
+                        for (idx, radius) in radii.enumerated() {
+                            let r = radius * b.growth
                             let sb = Snowball(body: bt, specks: st)
                             sb.r = r
                             sb.x = bx

@@ -158,6 +158,8 @@ final class SnowScene: SKScene {
     enum BuddyKind: Int, CaseIterable { case puppy, penguin, reindeer, gingerbread, polarBear, elf }
     enum BuddyAction { case stroll, idle, throwBall, buildSnowman }
     final class SnowBuddy {
+        var growthSteps = 0
+        var growth: CGFloat { 1 + CGFloat(growthSteps) / 20 }
         let kind: BuddyKind
         let root: SKNode
         let body: SKNode
@@ -1166,11 +1168,11 @@ final class SnowScene: SKScene {
                     }
                     poof(b)
                     gone = true
-                } else if b.shooter != nil, let hitBuddy = buddies.first(where: { $0 !== b.shooter && !$0.falling && $0.wallSide == 0 && t - $0.lastShotT > 0.7 && abs(b.x - $0.x) < 22 && abs(b.y - ($0.y + 18)) < 26 }) {
+                } else if b.shooter != nil, let hitBuddy = buddies.first(where: { $0 !== b.shooter && !$0.falling && $0.wallSide == 0 && t - $0.lastShotT > 0.7 && abs(b.x - $0.x) < 14 * $0.growth + b.r && abs(b.y - ($0.y + 18 * $0.growth)) < 18 * $0.growth + b.r }) {
                     // 炮弹雪球打中其他卡通伙伴：惊跳冒星花！
                     hitBuddy.vy = 200
                     hitBuddy.falling = true
-                    spawnBurstParticles(at: CGPoint(x: hitBuddy.x, y: hitBuddy.y + 30), hearts: false)
+                    spawnBurstParticles(at: CGPoint(x: hitBuddy.x, y: hitBuddy.y + 30 * hitBuddy.growth), hearts: false)
                     poof(b)
                     gone = true
                 } else if b.y < -b.r * 2 || b.x < -100 || b.x > size.width + 100 {

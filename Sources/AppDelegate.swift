@@ -38,6 +38,9 @@ import SpriteKit
     }
     var scene: SnowScene!
     var statusItem: NSStatusItem!
+    var recorder: DesktopRecording?
+    weak var recordButton: PillButton?
+    var finishBeforeQuit = false
     var statusIconView: RotatingSnowflakeView?
     var settingsPanel: SettingsPanel?
     var globalClickMonitor: Any?
@@ -141,8 +144,8 @@ import SpriteKit
             try? fm.createDirectory(at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
             var exe = Bundle.main.executablePath ?? ""
             if exe.hasPrefix("/Volumes/") {
-                let sysAppExe = "/Applications/Snowlit.app/Contents/MacOS/Snowlit"
-                let userAppExe = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Snowlit.app/Contents/MacOS/Snowlit").path
+                let sysAppExe = "/Applications/Snowlit 3.app/Contents/MacOS/Snowlit"
+                let userAppExe = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Snowlit 3.app/Contents/MacOS/Snowlit").path
                 if fm.isExecutableFile(atPath: sysAppExe) { exe = sysAppExe }
                 else if fm.isExecutableFile(atPath: userAppExe) { exe = userAppExe }
             }
@@ -500,7 +503,7 @@ import SpriteKit
         let event = NSApp.currentEvent
         let isRightClick = event?.type == .rightMouseDown
         let isDoubleClick = (event?.clickCount ?? 1) >= 2 || (now - lastStatusClickT) < max(0.48, NSEvent.doubleClickInterval)
-        if isRightClick || isDoubleClick {
+        if isRightClick || (recorder == nil && isDoubleClick) {
             lastStatusClickT = 0
             closeSettings()
             showStatusQuickMenu()
@@ -512,6 +515,13 @@ import SpriteKit
 
     func showStatusQuickMenu() {
         let menu = NSMenu()
+        let recording = menu.addItem(withTitle: recorder == nil ? "录屏（含系统声音）" : "停止录屏",
+                                     action: #selector(toggleRecording), keyEquivalent: "")
+        recording.target = self
+        if recorder != nil {
+            recording.attributedTitle = NSAttributedString(string: recording.title,
+                attributes: [.foregroundColor: NSColor.systemRed])
+        }
         let pauseItem = NSMenuItem(title: stopRequested ? "▶ 继续下雪" : "⏸ 暂停下雪", action: #selector(togglePause), keyEquivalent: "")
         pauseItem.target = self
         menu.addItem(pauseItem)
@@ -524,7 +534,7 @@ import SpriteKit
         let displays = menu.addItem(withTitle: "显示器", action: nil, keyEquivalent: "")
         displays.submenu = displayMenu()
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "退出 Snowlit", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "退出 Snowlit 3", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
         DispatchQueue.main.async { [weak self] in
@@ -751,7 +761,7 @@ import SpriteKit
             heroRow.trailingAnchor.constraint(equalTo: heroCard.trailingAnchor),
         ])
 
-        let titleTf = makeLabel("Snowlit", size: 34, weight: .bold)
+        let titleTf = makeLabel("Snowlit 3", size: 34, weight: .bold)
         titleTf.font = NSFont(name: "Georgia-Bold", size: 34) ?? titleTf.font
         let sDot = NSView()
         sDot.wantsLayer = true
@@ -1075,7 +1085,13 @@ import SpriteKit
             sound?.isSelectedState = GiftSounds.enabled
         }
         let display = PillButton(title: "显示器 ▾", size: 12, radius: 9, height: 28)
-        let row = NSStackView(views: [rain, sound, hourly, NSView(), display])
+        let record = PillButton(title: recorder == nil ? "录屏" : "停止录屏", size: 12,
+                                activeBg: .systemRed, radius: 9, height: 28)
+        record.toolTip = "录制雪景所在的整块屏幕和系统声音（含通知），不录麦克风。点击面板或右键菜单中的「停止录屏」保存。"
+        record.isSelectedState = recorder != nil
+        record.onTap = { [weak self] in self?.toggleRecording() }
+        recordButton = record
+        let row = NSStackView(views: [rain, sound, hourly, NSView(), record, display])
         row.spacing = 9
         row.orientation = .horizontal
 
@@ -1167,7 +1183,7 @@ import SpriteKit
         let totalB = Cfg.buddyCounts.reduce(0, +)
         let pupT1 = makeLabel("桌面伙伴（\(totalB)位）", size: 14, weight: .semibold, color: PanelTheme.accentGold)
         buddyHeaderLabel = pupT1
-        let pupT2 = makeLabel("点 + 或 − 增减 1 位，按住 Shift 点击可增减 10 位。点名字可清空同类伙伴。", size: 8.5, color: PanelTheme.subText)
+        let pupT2 = makeLabel("Shift ±10，点名字清空。右击伙伴变大，20 次到 2 倍，⌥ 右击复原。", size: 8.5, color: PanelTheme.subText)
         let pupTextCol = NSStackView(views: [pupT1, pupT2])
         pupTextCol.orientation = .vertical
         pupTextCol.alignment = .leading
@@ -2186,11 +2202,13 @@ import SpriteKit
 
     @objc private func selectDisplay(_ item: NSMenuItem) {
         guard let key = item.representedObject as? String else { return }
+        guard recorder == nil else { NSSound.beep(); return }
         DisplayTarget.preference = key
         screensChanged()
     }
 
     @objc func screensChanged() {
+        if let recorder, DisplayTarget.selected.map(DisplayTarget.id) != recorder.id { recorder.stop() }
         if settingsShown { positionSettings() }
         guard let screen = DisplayTarget.selected else { return }
         if window.frame != screen.frame {

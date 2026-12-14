@@ -3,6 +3,10 @@ import AVFoundation
 import SpriteKit
 
 MainActor.assumeIsolated {
+    precondition(RecordingSize.fit(3840, 2160) == (3840, 2160))
+    precondition(RecordingSize.fit(2048, 1536) == (2048, 1536))
+    precondition(RecordingSize.fit(2880, 5120) == (2160, 3840))
+    precondition(RecordingSize.fit(1280, 720) == (1280, 720))
     _ = NSApplication.shared
     UserDefaults.standard.register(defaults: ["giftSounds": false])
     for cue in 0...6 {
@@ -22,6 +26,18 @@ MainActor.assumeIsolated {
     let delegate = AppDelegate()
     delegate.scene = SnowScene(size: CGSize(width: 1440, height: 900))
     let panel = delegate.buildSettingsView()
+    let normalSize = panel.fittingSize
+    delegate.statusItem = NSStatusBar.system.statusItem(withLength: 26)
+    let icon = RotatingSnowflakeView(frame: NSRect(x: 0, y: 0, width: 35, height: 22))
+    delegate.statusIconView = icon
+    delegate.recordingIndicator(true)
+    precondition(!icon.isHidden && icon.hitTest(NSPoint(x: 27, y: 11)) == nil)
+    precondition(delegate.recordButton?.isSelectedState == true)
+    precondition(panel.fittingSize == normalSize)
+    delegate.recordingIndicator(false)
+    precondition(delegate.recordButton?.isSelectedState == false)
+    NSStatusBar.system.removeStatusItem(delegate.statusItem)
+    print("PASS: recording indicator preserves status clicks and panel size")
     print("Settings size:", panel.fittingSize)
     let settings = SettingsPanel(contentRect: NSRect(origin: .zero, size: panel.fittingSize),
                            styleMask: .borderless, backing: .buffered, defer: false)
@@ -230,6 +246,40 @@ MainActor.assumeIsolated {
         delegate.adjustBuddy(kind, delta: 10)
     }
     precondition(pets.buddies.count == 151 && Cfg.buddyCounts[0] == 101)
+    pets.ballTex = makeSnowballTexture()
+    pets.speckTex = makeSpeckTexture()
+    Cfg.snowballsEnabled = true
+    for kind in SnowScene.BuddyKind.allCases {
+        let b = pets.buddies.first { $0.kind == kind }!
+        for step in 1...25 {
+            pets.resizeBuddy(b, reset: false)
+            precondition(b.growthSteps == min(step, 20))
+            precondition(b.growth == 1 + CGFloat(min(step, 20)) / 20)
+        }
+        precondition(b.growth == 2 && pets.buddies.filter { $0.growthSteps != 0 }.count == 1)
+        pets.buddyTossSnowball(b, towardX: b.x + 100)
+        let tossed = pets.balls.last!
+        precondition((14...21).contains(tossed.r) && abs(tossed.y - b.y - 36) < 0.01)
+        let scaler = b.body.parent!
+        scaler.removeAction(forKey: "buddyGrowth")
+        let base = scaler.xScale
+        scaler.setScale(base * b.growth)
+        pets.deployParachute(b)
+        let mount = b.parachuteNode!
+        precondition(mount.parent === scaler)
+        for factor: CGFloat in [2, 1.5, 1, 2] {
+            scaler.setScale(base * factor)
+            let tip = mount.convert(CGPoint(x: 0, y: 53), to: b.root)
+            precondition(abs(tip.y - 53 * factor) < 0.01)
+        }
+        pets.removeParachute(b, floatAway: true)
+        precondition(abs(mount.xScale - 2) < 0.01 && !b.hasParachute)
+        mount.removeFromParent()
+        scaler.setScale(base)
+        pets.resizeBuddy(b, reset: true)
+        precondition(b.growth == 1)
+    }
+    print("PASS: six buddy types, individual 20-step growth and reset")
     delegate.toggleDockBuddy()
     precondition(pets.buddies.isEmpty)
     delegate.toggleDockBuddy()

@@ -5,6 +5,14 @@ import SpriteKit
 
 /// Lets the very first click reach the scene even though this app is never the active app
 final class OverlaySKView: SKView {
+    override func rightMouseDown(with event: NSEvent) {
+        guard let scene = scene as? SnowScene,
+              let buddy = scene.buddyAt(event.location(in: scene)) else {
+            super.rightMouseDown(with: event)
+            return
+        }
+        scene.resizeBuddy(buddy, reset: event.modifierFlags.contains(.option))
+    }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 

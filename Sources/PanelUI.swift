@@ -52,6 +52,26 @@ func makeLabel(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular,
 
 /// 菜单栏旋转雪花视图：SF Symbol 大小对齐系统图标，下雪时绕中心平滑旋转，暂停时停止并变淡
 final class RotatingSnowflakeView: NSView {
+    private let recordingDot = CALayer()
+
+    // The status button owns both mouse buttons, including clicks on the dot.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func setRecording(_ active: Bool) {
+        recordingDot.isHidden = !active
+        recordingDot.removeAnimation(forKey: "recordingPulse")
+        if active && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            let pulse = CABasicAnimation(keyPath: "opacity")
+            pulse.fromValue = 1.0
+            pulse.toValue = 0.45
+            pulse.duration = 0.75
+            pulse.autoreverses = true
+            pulse.repeatCount = .infinity
+            recordingDot.add(pulse, forKey: "recordingPulse")
+        }
+        needsLayout = true
+    }
+
     private let imgView = NSImageView()
     private var spinning = false
 
@@ -66,13 +86,18 @@ final class RotatingSnowflakeView: NSView {
         imgView.imageScaling = .scaleProportionallyDown
         imgView.wantsLayer = true
         addSubview(imgView)
+        recordingDot.backgroundColor = NSColor.systemRed.cgColor
+        recordingDot.cornerRadius = 3.5
+        recordingDot.isHidden = true
+        layer?.addSublayer(recordingDot)
     }
     required init?(coder: NSCoder) { fatalError() }
 
     override func layout() {
         super.layout()
         let s: CGFloat = 18
-        imgView.frame = NSRect(x: round((bounds.width - s) * 0.5),
+        recordingDot.frame = CGRect(x: bounds.width - 10, y: round(bounds.midY - 3.5), width: 7, height: 7)
+        imgView.frame = NSRect(x: recordingDot.isHidden ? round((bounds.width - s) * 0.5) : 4,
                                y: round((bounds.height - s) * 0.5),
                                width: s, height: s)
         if let l = imgView.layer {
