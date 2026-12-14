@@ -1,4 +1,4 @@
-Snowlit 1.7.0   |   macOS 13 或更新版本   |   Apple 芯片与 Intel
+Snowlit 1.7.2   |   macOS 13 或更新版本   |   Apple 芯片与 Intel
 
 退出正在运行的 Snowlit 或 SnowTale，打开磁盘映像，将 Snowlit 拖到 Applications 文件夹。推出磁盘映像，再从应用程序打开 Snowlit。点击菜单栏雪花打开面板。
 
@@ -7,3 +7,5 @@ Snowlit 1.7.0   |   macOS 13 或更新版本   |   Apple 芯片与 Intel
 安静模式暂停音乐与音效。一键嗨起来播放当前曲目，并触发一场圣诞老人礼物雨。屏保模式默认空闲 1 分钟进入，时间可在桌面设置调整。移动鼠标即可退出。Snowlit 屏保是桌面动画，不会锁定电脑。
 
 本地音乐按文件路径记录。换电脑后，请在新设备上重新导入本地歌曲。软件保留原项目的许可证与音乐署名，详见 Snowlit.app/Contents/Resources/LICENSE.txt。
+
+录制雪景时请选择 Snowlit 所在的整个显示器。录制全屏应用时，请在桌面设置里开启「全屏上方下雪」。

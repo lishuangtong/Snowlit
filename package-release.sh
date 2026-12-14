@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 cd "$(dirname "$0")"
-dest="${1:-$PWD/../Snowlit/1.7.0}"
+dest="${1:-$PWD/../Snowlit/1.7.2}"
 mkdir -p "$dest"
 dest="$(cd "$dest"; pwd)"
 temp="$(mktemp -d)"

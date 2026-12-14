@@ -196,9 +196,8 @@ import SpriteKit
         return max(60, screenFPS)
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        guard let screen = DisplayTarget.selected else { return }
-        window = OverlayWindow(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
+    static func makeSnowOverlay(frame: NSRect) -> OverlayWindow {
+        let window = OverlayWindow(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
                                backing: .buffered, defer: false)
         window.hidesOnDeactivate = false
         window.becomesKeyOnlyIfNeeded = true
@@ -206,9 +205,16 @@ import SpriteKit
         window.backgroundColor = .clear
         window.hasShadow = false
         window.ignoresMouseEvents = true
-        window.sharingType = .none
+        // Allow display capture of the transparent overlay independently of mouse hit testing.
+        window.sharingType = .readOnly
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.statusWindow)) + 1)
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        return window
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard let screen = DisplayTarget.selected else { return }
+        window = Self.makeSnowOverlay(frame: screen.frame)
 
         let view = OverlaySKView(frame: NSRect(origin: .zero, size: screen.frame.size))
         view.allowsTransparency = true

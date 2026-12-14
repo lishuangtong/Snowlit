@@ -2,7 +2,7 @@
   <img src="docs/images/icon.png" width="104" alt="Snowlit 圣诞老人图标">
   <h1>Snowlit</h1>
   <p>让桌面下起雪，等圣诞老人来发礼物。</p>
-  <p><a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.1/Snowlit-1.7.1-Windows-Setup.exe"><b>Windows 10 / 11 预览版安装包</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.0/Snowlit-1.7.0-Universal.dmg"><b>macOS 13+ 通用版</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases">所有版本与校验值</a></p>
+  <p><a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.1/Snowlit-1.7.1-Windows-Setup.exe"><b>Windows 10 / 11 预览版安装包</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases/download/v1.7.2/Snowlit-1.7.2-Universal.dmg"><b>macOS 13+ 通用版</b></a>　·　<a href="https://github.com/lishuangtong/Snowlit/releases">所有版本与校验值</a></p>
 </div>
 
 Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](https://github.com/zeyu-snowtale/SnowTale) 独立维护。原作已经有飘雪、积雪、雪人、桌面伙伴和驯鹿雪橇。我在 Mac 版保留了这些互动，又加了一些更好玩的玩法，尤其适合想在副屏养一群企鹅的人。
@@ -78,17 +78,25 @@ Snowlit 由[鸽子TechLife](https://github.com/lishuangtong) 基于 [SnowTale](h
 2. 拖动顶部插画移动面板，用底部「显示器」选择下雪的屏幕。关闭面板后，单击托盘图标重新打开。退出或卸载前请在托盘菜单选择「退出 Snowlit」。
 3. Windows 版有三种模式、巨型圣诞老人与礼物雨、音乐和音效、六种伙伴、驯鹿及四款铲雪车。桌面动画允许鼠标穿透，雪堆在桌面底部。窗口边缘积雪、滚雪球堆雪人和拖拽伙伴目前仅限 Mac。音频播放取决于系统解码器。屏保仅展示画面和时间，不会锁屏。
 
-### macOS 13+ · 1.7.0
+### macOS 13+ · 1.7.2
 
 1. 退出正在运行的 SnowTale 或旧版 Snowlit。
-2. 在 [Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.0) 下载通用版 DMG，打开后将 **Snowlit** 拖入「应用程序」。也可以下载 ZIP 解压安装。
+2. 在 [Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.2) 下载通用版 DMG，打开后将 **Snowlit** 拖入「应用程序」。也可以下载 ZIP 解压安装。
 3. 打开 Snowlit，点击菜单栏的 **❄︎**。第一次使用双屏时，在面板右下角点「显示器」。
 
 支持 macOS 13 Ventura 及以上版本，安装包包含 arm64 和 x86_64。没有在所有机型上实测。
 
+#### 录屏与直播
+
+Mac 版从 1.7.2 开始允许录屏工具只读捕获雪景覆盖窗口。鼠标穿透和伙伴互动保持原有行为。共享显示器时，观众也可能看到飘雪和礼物雨。
+
+1. 在 Snowlit 的「显示器」里选好下雪的屏幕，确认桌面上能看见雪花。
+2. 在 Recordly、OBS 或 macOS 系统录屏（⌘ ⇧ 5）中选择同一块完整显示器，并确认没有排除 Snowlit。单窗口或单应用采集可能会漏掉独立的雪景层。
+3. 如果进入全屏应用后桌面上的雪也消失了，请在「桌面设置」中打开「全屏上方下雪」。
+
 #### 首次打开时，Mac 提示「已阻止 Snowlit」怎么办？
 
-Snowlit 1.7.0 采用本地签名，未使用 Apple Developer ID 签名，也未完成 Apple 公证。如果 macOS 提示无法验证开发者或无法检查 Snowlit 是否包含恶意软件，请先确认安装包来自[本项目的 Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.0)，并核对下载文件的 SHA-256 与发布页的 `SHA256SUMS.txt` 一致。仅在你信任来源并确认文件未被篡改时继续。
+Snowlit 1.7.2 采用本地签名，未使用 Apple Developer ID 签名，也未完成 Apple 公证。如果 macOS 提示无法验证开发者或无法检查 Snowlit 是否包含恶意软件，请先确认安装包来自[本项目的 Mac 发布页](https://github.com/lishuangtong/Snowlit/releases/tag/v1.7.2)，并核对下载文件的 SHA-256 与发布页的 `SHA256SUMS.txt` 一致。仅在你信任来源并确认文件未被篡改时继续。
 
 1. 从「应用程序」尝试打开 Snowlit。出现上述提示后，关闭提示框。
 2. 打开 ** 菜单 → 系统设置 → 隐私与安全性**，向下滚动到 **安全性**。

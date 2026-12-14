@@ -14,6 +14,11 @@ MainActor.assumeIsolated {
     for screen in NSScreen.screens {
         precondition(!DisplayTarget.key(screen).isEmpty)
     }
+    let overlay = AppDelegate.makeSnowOverlay(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
+    precondition(overlay.sharingType == .readOnly)
+    precondition(overlay.ignoresMouseEvents && !overlay.isOpaque && overlay.backgroundColor == .clear)
+    precondition(overlay.collectionBehavior.contains(.fullScreenAuxiliary))
+    print("PASS: read-only display overlay with click-through and transparency")
     let delegate = AppDelegate()
     delegate.scene = SnowScene(size: CGSize(width: 1440, height: 900))
     let panel = delegate.buildSettingsView()
