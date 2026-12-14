@@ -9,7 +9,7 @@ using System.Text;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Snowlit")]
-[assembly: System.Reflection.AssemblyVersion("1.7.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.7.3.0")]
 namespace Snowlit {
     static class Program {
         [STAThread] static int Main(string[] args) {
@@ -111,7 +111,7 @@ namespace Snowlit {
         readonly Overlay snow;
         readonly Music music;
         readonly NotifyIcon tray=new NotifyIcon();
-        readonly Timer timer=new Timer {Interval=33};
+        readonly Timer timer=new Timer {Interval=16};
         readonly Stopwatch clock=Stopwatch.StartNew();
         readonly SoundPlayer effect=new SoundPlayer();
         readonly ComboBox monitors=new ComboBox();
@@ -376,6 +376,19 @@ namespace Snowlit {
                 using(var b=new Bitmap(Width,Height)) {
                     DrawToBitmap(b,new Rectangle(Point.Empty,b.Size));
                     b.Save(Path.Combine(dir,"panel"+i+".png"),System.Drawing.Imaging.ImageFormat.Png);
+                }
+            }
+            for(int layer=0;layer<3;layer++) {
+                var dot=scene.SoftDot(layer*8+7,2,2);
+                if(dot.GetPixel(10,10).A<=dot.GetPixel(11,10).A || dot.GetPixel(11,10).A==0 || dot.GetPixel(0,0).A!=0)
+                    throw new Exception("Snow alpha gradient");
+            }
+            using(var b=new Bitmap(1280,720)) using(var g=Graphics.FromImage(b)) {
+                for(int i=0;i<120;i++) {
+                    scene.Tick(1f/30);
+                    g.Clear(dark); scene.Draw(g);
+                    b.Save(Path.Combine(dir,"snow"+i.ToString("D3")+".jpg"),System.Drawing.Imaging.ImageFormat.Jpeg);
+                    if(i==60)b.Save(Path.Combine(dir,"snow.png"),System.Drawing.Imaging.ImageFormat.Png);
                 }
             }
             scene.StartShow();

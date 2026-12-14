@@ -17,10 +17,10 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_LANGUAGE "English"
-VIProductVersion "1.7.1.0"
+VIProductVersion "1.7.3.0"
 VIAddVersionKey "ProductName" "Snowlit"
 VIAddVersionKey "FileDescription" "Snowlit Setup"
-VIAddVersionKey "FileVersion" "1.7.1"
+VIAddVersionKey "FileVersion" "1.7.3"
 VIAddVersionKey "LegalCopyright" "Snowlit contributors (MIT), see LICENSE.txt"
 Function .onInit
   ${IfNot} ${AtLeastWin10}
@@ -40,7 +40,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Snowlit.lnk" "$INSTDIR\Snowlit.exe"
   CreateShortcut "$DESKTOP\Snowlit.lnk" "$INSTDIR\Snowlit.exe"
   WriteRegStr HKCU "${Key}" "DisplayName" "Snowlit"
-  WriteRegStr HKCU "${Key}" "DisplayVersion" "1.7.1"
+  WriteRegStr HKCU "${Key}" "DisplayVersion" "1.7.3"
   WriteRegStr HKCU "${Key}" "DisplayIcon" "$INSTDIR\Snowlit.exe"
   WriteRegStr HKCU "${Key}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

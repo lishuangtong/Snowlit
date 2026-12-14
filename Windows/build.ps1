@@ -11,8 +11,8 @@ Copy-Item LICENSE "$stage\LICENSE.txt"
 Copy-Item Windows\Art\*.png "$stage\Art"
 Copy-Item assets\music\*.mp3 "$stage\Music"
 Copy-Item assets\effects\*.wav "$stage\effects"
-Compress-Archive "$stage\*" dist\Snowlit-1.7.1-Windows.zip -Force
+Compress-Archive "$stage\*" dist\Snowlit-1.7.3-Windows.zip -Force
 $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
 if (!(Test-Path $nsis)) { $nsis = 'makensis.exe' }
-& $nsis /V2 /INPUTCHARSET UTF8 "/DStage=$stage" "/DOutput=$PWD\dist\Snowlit-1.7.1-Windows-Setup.exe" Windows\setup.nsi
+& $nsis /V2 /INPUTCHARSET UTF8 "/DStage=$stage" "/DOutput=$PWD\dist\Snowlit-1.7.3-Windows-Setup.exe" Windows\setup.nsi
 if ($LASTEXITCODE) { throw "Installer failed" }

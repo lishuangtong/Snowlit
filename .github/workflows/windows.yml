@@ -20,7 +20,7 @@ jobs:
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\Snowlit"
           $results = (mkdir shots).FullName
-          $install = Start-Process ./dist/Snowlit-1.7.1-Windows-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          $install = Start-Process ./dist/Snowlit-1.7.3-Windows-Setup.exe -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode) { throw "Setup failed" }
           $app = Start-Process "$dir\Snowlit.exe" -ArgumentList "--self-test `"$results`"" -Wait -PassThru
           if ($app.ExitCode -or !(Test-Path shots/passed.txt)) { Get-Content shots/error.txt; throw "Tests failed" }

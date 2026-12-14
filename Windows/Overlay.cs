@@ -87,8 +87,40 @@ namespace Snowlit {
         readonly Random rng=new Random(2512);
         readonly Bitmap objects=new Bitmap("Art/objects.png"), santa=new Bitmap("Art/santa.png");
         sealed class Body { public float x,y,vx,vy,age; public int kind; }
-        readonly List<Body> flakes=new List<Body>(), boxes=new List<Body>(), pets=new List<Body>();
-        readonly SolidBrush mist=new SolidBrush(Color.FromArgb(178,232,246,255));
+        readonly List<Body> boxes=new List<Body>(), pets=new List<Body>();
+        // Inspired by Shi Yike's WINTER_IS_COMING windows-v0.1 (MIT).
+        sealed class Snow {
+            public float x,y,speed,wind,phase,freq,sway;
+            public int texture;
+        }
+        readonly List<Snow> flakes=new List<Snow>();
+        readonly Bitmap[] sprites=new Bitmap[24*16];
+        PointF[] bank;
+        // Cache quarter-pixel positions to keep slow flakes moving smoothly.
+        internal Bitmap SoftDot(int variant,int dx,int dy) {
+            int key=variant*16+dy*4+dx;
+            if(sprites[key]!=null) return sprites[key];
+            float q=(variant%8)/7f;
+            int layer=variant/8;
+            float radius=layer==0?2+1.3f*q:layer==1?3.3f+2*q:5.3f+2.9f*q;
+            float opacity=layer==0?.31f+.18f*q:layer==1?.56f+.20f*q:.79f+.19f*q;
+            var b=new Bitmap(20,20,PixelFormat.Format32bppPArgb);
+            for(int y=0;y<20;y++) for(int x=0;x<20;x++) {
+                double u=(x-9.5-dx*.25)/radius,v=(y-9.5-dy*.25)/radius;
+                double r=Math.Sqrt(u*u+v*v);
+                if(r>=1) continue;
+                double falloff=(1-r*r)*(1-r*r)/(1+2.4*r*r);
+                b.SetPixel(x,y,Color.FromArgb((int)Math.Round(255*opacity*falloff),248,252,255));
+            }
+            return sprites[key]=b;
+        }
+        void DrawSnow(Graphics g,bool near) {
+            foreach(var f in flakes) {
+                if((f.texture>=16)!=near) continue;
+                int x=(int)Math.Round(f.x*4),y=(int)Math.Round(f.y*4);
+                g.DrawImageUnscaled(SoftDot(f.texture,x&3,y&3),(x>>2)-10,(y>>2)-10);
+            }
+        }
         readonly SolidBrush ice=new SolidBrush(Color.FromArgb(225,240,248,255));
         readonly Brush[] bulbs={Brushes.Gold,Brushes.Tomato,Brushes.Aquamarine,Brushes.SkyBlue};
         int w,h;
@@ -96,7 +128,7 @@ namespace Snowlit {
         float clock,show=-1,truck=-1,deer=-1;
         int wave;
         public Action<int> Cue;
-        public int Amount=300, Wind, Style, PlowMinutes=3;
+        public int Amount=260, Wind, Style, PlowMinutes=3;
         public float Speed=1, Elapsed;
         public bool Lights=true, Auto=true;
         public bool Performing { get { return show>=0; } }
@@ -109,7 +141,7 @@ namespace Snowlit {
         }
         public void Resize(int width,int height) {
             w=Math.Max(100,width); h=Math.Max(100,height);
-            drift=new float[w/4+1];
+            drift=new float[w/4+1]; bank=new PointF[drift.Length+2];
             boxes.Clear(); flakes.Clear(); truck=show=deer=-1;
             foreach(var pet in pets) pet.x=Rand(20,w-20);
         }
@@ -135,8 +167,17 @@ namespace Snowlit {
         public void Plow() { if(!Plowing) { truck=w+62; Elapsed=0; } }
         public void Fly() { deer=-220; flying=true; }
         bool flying;
-        Body Flake(bool burst) {
-            return new Body{x=Rand(0,w),y=burst ? -Rand(0,140) : Rand(0,h),vx=Rand(0,6),vy=Rand(24,116)*(burst?2:1),kind=rng.Next(2,6)};
+        Snow Flake(bool burst) {
+            double roll=rng.NextDouble();
+            int layer=roll<.40?0:roll<.68?1:2;
+            float speed=layer==0?Rand(33,57):layer==1?Rand(60,97):Rand(105,157);
+            return new Snow {
+                x=Rand(0,w),y=burst?-Rand(10,190):Rand(0,h),
+                speed=speed*(burst?1.45f:1), texture=layer*8+rng.Next(8),
+                phase=Rand(0,6.283f),freq=Rand(.6f,1.6f),
+                wind=layer==0?.5f:layer==1?.8f:1.1f,
+                sway=layer==0?Rand(5,10):layer==1?Rand(9,16):Rand(14,24)
+            };
         }
         float Scale { get { return Math.Min(h/700f,w/810f); } }
         void Throw() {
@@ -152,16 +193,19 @@ namespace Snowlit {
             clock+=dt;
             Elapsed+=dt;
             while(flakes.Count<Amount) flakes.Add(Flake(false));
+            float breeze=Wind+(float)(14*Math.Sin(clock*.11)+9*Math.Sin(clock*.37+1.3)+6*Math.Sin(clock*.9+.4));
             for(int i=flakes.Count-1;i>=0;i--) {
-                Body f=flakes[i];
-                f.x+=(Wind+20*(float)Math.Sin(clock+f.vx))*dt; f.y+=dt*f.vy;
-                f.x=(f.x+w)%w;
-                int index=Math.Min(drift.Length-1,(int)(f.x/4));
+                Snow f=flakes[i];
+                f.x+=dt*(breeze*f.wind+f.sway*(float)Math.Sin(clock*f.freq+f.phase));
+                f.y+=dt*f.speed;
+                if(f.x < -10) f.x+=w+20;
+                if(f.x > w+10) f.x-=w+20;
+                int index=Math.Max(0,Math.Min(drift.Length-1,(int)(f.x/4)));
                 if(f.y<h-drift[index]) continue;
                 for(int n=Math.Max(0,index-2);n<=Math.Min(index+2,drift.Length-1);n++)
                     drift[n]=Math.Min(34,drift[n]+(3-Math.Abs(index-n))*.31f);
                 if(flakes.Count>Amount) flakes.RemoveAt(i);
-                else { f.y=-4; f.x=Rand(0,w); f.vy=Rand(24,116); }
+                else { f.y=-10; f.x=Rand(0,w); }
             }
             if(Auto && Elapsed>=PlowMinutes*60) Plow();
             if(Plowing) {
@@ -193,8 +237,14 @@ namespace Snowlit {
         }
         public void Draw(Graphics g) {
             g.SmoothingMode=SmoothingMode.AntiAlias;
-            foreach(var f in flakes) g.FillEllipse(f.kind>3?ice:mist,f.x,f.y,f.kind,f.kind);
-            for(int i=0;i<drift.Length;i++) if(drift[i]>0) g.FillRectangle(ice,i*4,h-drift[i],4,drift[i]);
+            DrawSnow(g,false);
+            for(int i=0;i<drift.Length;i++) {
+                float depth=(drift[Math.Max(0,i-1)]+2*drift[i]+drift[Math.Min(i+1,drift.Length-1)])*.25f;
+                bank[i]=new PointF(i==drift.Length-1?w:i*4,h-depth);
+            }
+            bank[drift.Length]=new PointF(w,h);
+            bank[drift.Length+1]=new PointF(0,h);
+            g.FillPolygon(ice,bank);
             if(Lights) for(int i=0;i<w;i+=12) {
                 float y=5+12*Math.Abs((float)Math.Sin(i*.018));
                 g.FillEllipse(bulbs[(i/12+(int)(clock*.7))%4],i,y,5,7);
@@ -220,7 +270,11 @@ namespace Snowlit {
                 Item(g,new Rectangle(240*Style,272,240,144),-67,0,134,80);
                 g.Restore(state);
             }
+            DrawSnow(g,true);
         }
-        public void Dispose() { objects.Dispose(); santa.Dispose(); mist.Dispose(); ice.Dispose(); }
+        public void Dispose() {
+            objects.Dispose(); santa.Dispose(); ice.Dispose();
+            foreach(var sprite in sprites) if(sprite!=null) sprite.Dispose();
+        }
     }
 }
